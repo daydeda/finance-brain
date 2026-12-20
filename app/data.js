@@ -20,7 +20,7 @@
 
   // Mock of the bank's Central Fraud Registry feed.
   const FLAGGED = [
-    { account: '777-2-31415-9', name: 'บจก. ดิจิทัล แอดเวิร์ค', reason: 'ถูกแจ้งความคดีงานออนไลน์ปลอม 14 ครั้ง (ข้อมูลจำลอง)', reasonEn: 'reported 14 times in fake online job cases (mock data)' },
+    { account: '777-2-31415-9', name: 'บจก. ดิจิทัล แอดเวิร์ค', reason: 'ถูกแจ้งความคดีหลอกขายสินค้า 14 ครั้ง (ข้อมูลจำลอง)', reasonEn: 'reported 14 times in fake online shop cases (mock data)' },
     { account: '888-1-00007-7', name: 'นาย ข. (บัญชีม้า)', reason: 'บัญชีม้าระดับความเสี่ยงสูง (ข้อมูลจำลอง)', reasonEn: 'high-risk mule account (mock data)' },
     { account: '909-4-12121-0', name: 'Golden Invest Club', reason: 'เกี่ยวข้องกับคดีหลอกลงทุน (ข้อมูลจำลอง)', reasonEn: 'linked to investment fraud cases (mock data)' },
   ];
@@ -92,14 +92,13 @@
   // Demo scenarios. Each step either adds an incoming transaction or prefills the transfer form.
   const SCENARIOS = [
     {
-      id: 'fakejob', title: 'งานออนไลน์ปลอม (โจทย์ #2)', titleEn: 'Fake online job (problem #2)',
-      desc: 'ได้ค่าคอมเล็กๆ ก่อน แล้วถูกขอค่าสมัคร/ปลดล็อคที่สูงขึ้นเรื่อยๆ',
-      descEn: 'A small commission first, then ever larger sign-up and unlock fees',
+      id: 'fakeshop', title: 'ร้านค้าออนไลน์ปลอม', titleEn: 'Fake online shop',
+      desc: 'เห็น iPhone ราคาถูก โอนมัดจำ แล้วถูกเรียกเก็บเพิ่มเรื่อยๆ',
+      descEn: 'A cheap iPhone, a deposit, then ever larger extra charges',
       steps: [
-        { kind: 'incoming', label: '1. ได้รับค่าคอม ฿150 จากบริษัทที่ไม่รู้จัก', labelEn: '1. Receive ฿150 commission from an unknown company', tx: { type: 'in', amount: 150, counterparty: 'JobTask Thailand', account: '302-5-88812-6', category: 'other', note: 'ค่าคอมภารกิจกดไลก์ 3 โพสต์' } },
-        { kind: 'transfer', label: '2. โอน ฿500 ค่าสมัครภารกิจ VIP', labelEn: '2. Send ฿500 VIP task sign-up fee', form: { name: 'แอดมินภารกิจ', account: '102-3-44551-2', amount: 500, note: 'ค่าสมัครภารกิจ VIP' } },
-        { kind: 'transfer', label: '3. โอน ฿1,800 ปลดล็อคคอมมิชชั่น', labelEn: '3. Send ฿1,800 to unlock commission', form: { name: 'ฝ่ายการเงิน JobTask', account: '205-8-99120-4', amount: 1800, note: 'ปลดล็อคคอมมิชชั่น รอบ 2' } },
-        { kind: 'transfer', label: '4. โอน ฿30,000 ตอนตี 2 ไปบัญชีที่อยู่ใน CFR', labelEn: '4. Send ฿30,000 at 2 a.m. to a CFR-listed account', form: { name: 'บจก. ดิจิทัล แอดเวิร์ค', account: '777-2-31415-9', amount: 30000, note: 'มัดจำถอนเงินคอมคืน', time: '02:10' } },
+        { kind: 'transfer', label: '1. โอน ฿2,500 มัดจำ iPhone', labelEn: '1. Send a ฿2,500 iPhone deposit', form: { name: 'ร้าน iPhone มือสอง', account: '611-9-12345-0', amount: 2500, note: 'มัดจำ iPhone 13' } },
+        { kind: 'transfer', label: '2. โอน ฿3,500 ค่าส่งและค่าประกัน', labelEn: '2. Send ฿3,500 for shipping and insurance', form: { name: 'แอดมินร้าน (ขนส่ง)', account: '205-8-99120-4', amount: 3500, note: 'ค่าส่งและค่าประกันสินค้า' } },
+        { kind: 'transfer', label: '3. โอน ฿12,000 ตอนตี 2 ไปบัญชีที่อยู่ใน CFR', labelEn: '3. Send ฿12,000 at 2 a.m. to a CFR-listed account', form: { name: 'บจก. ดิจิทัล แอดเวิร์ค', account: '777-2-31415-9', amount: 12000, note: 'ค่าเครื่องส่วนที่เหลือ โอนด่วน', time: '02:10' } },
       ],
     },
     {
@@ -107,7 +106,7 @@
       desc: 'กดครั้งเดียวเพื่อดูหน้าระงับชั่วคราวและคำถามยืนยัน',
       descEn: 'One tap to see the temporary hold and check questions',
       steps: [
-        { kind: 'transfer', label: '1. โอน ฿6,000 ค่าปลดล็อคภารกิจไปบัญชีใหม่', labelEn: '1. Send ฿6,000 task unlock fee to a new account', form: { name: 'ฝ่ายถอนเงิน TaskPro', account: '611-2-48020-7', amount: 6000, note: 'ค่าปลดล็อคภารกิจ VIP' } },
+        { kind: 'transfer', label: '1. โอน ฿6,000 มัดจำของหลุดจองไปบัญชีใหม่', labelEn: '1. Send a ฿6,000 pre-order deposit to a new account', form: { name: 'ร้านมือถือหลุดจอง', account: '611-2-48020-7', amount: 6000, note: 'มัดจำของหลุดจอง โอนด่วน' } },
       ],
     },
     {

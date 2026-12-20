@@ -21,10 +21,10 @@
     'ร้านก๋วยเตี๋ยว': 'Noodle shop', 'รถแดง': 'Red truck taxi',
     'เงินเดือน': 'Salary', 'ชำระบิล': 'Bill payment', 'หารค่าข้าว': 'Shared meal', 'คืนเงิน': 'Paying back',
     'ค่าหนัง': 'Movie', 'ค่าเหล้า': 'Drinks', 'ออมอัตโนมัติ': 'Auto save', 'ส่งให้แม่': 'For Mom',
-    'แอดมินภารกิจ': 'Task admin', 'ค่าสมัครภารกิจ VIP': 'VIP task sign-up fee', 'ฝ่ายการเงิน JobTask': 'JobTask finance team',
-    'ปลดล็อคคอมมิชชั่น รอบ 2': 'Unlock commission, round 2', 'บจก. ดิจิทัล แอดเวิร์ค': 'Digital Adwork Co., Ltd.',
-    'มัดจำถอนเงินคอมคืน': 'Deposit to withdraw commission', 'ค่าคอมภารกิจกดไลก์ 3 โพสต์': 'Commission for liking 3 posts',
-    'ฝ่ายถอนเงิน TaskPro': 'TaskPro withdrawals', 'ค่าปลดล็อคภารกิจ VIP': 'VIP task unlock fee',
+    'ร้าน iPhone มือสอง': 'Used iPhone shop', 'มัดจำ iPhone 13': 'iPhone 13 deposit', 'แอดมินร้าน (ขนส่ง)': 'Shop admin (shipping)',
+    'ค่าส่งและค่าประกันสินค้า': 'Shipping and item insurance fee', 'บจก. ดิจิทัล แอดเวิร์ค': 'Digital Adwork Co., Ltd.',
+    'ค่าเครื่องส่วนที่เหลือ โอนด่วน': 'Remaining price, transfer urgently', 'ร้านมือถือหลุดจอง': 'Dropped pre-order phone shop',
+    'มัดจำของหลุดจอง โอนด่วน': 'Deposit for a dropped pre-order, urgent',
     'คุณ ก.': 'Mr. A', 'คุณ ส.': 'Mr. S', 'งานรับโอน ค่าจ้าง 500': 'Transfer job, pay 500', 'โอนต่อตามงาน': 'Forwarding for the job',
     'นาย ข. (บัญชีม้า)': 'Mr. B (mule account)',
   };
@@ -76,7 +76,7 @@
   const header = (view) => ({
     transfer: [L('โอนเงิน', 'Transfer'), L('ตรวจความเสี่ยงก่อนโอนทุกครั้ง', 'Every transfer is risk-checked first')],
     history: [L('รายการเคลื่อนไหว', 'Transactions'), L('บัญชีออมทรัพย์ ', 'Savings account ') + MY_ACCOUNT],
-    ask: [L('ถาม Finance Brain', 'Ask Finance Brain'), L('ความรู้เรื่องงานออนไลน์ปลอมและบัญชีม้า', 'Fake online jobs and mule accounts')],
+    ask: [L('ถาม Finance Brain', 'Ask Finance Brain'), L('ความรู้เรื่องร้านค้าออนไลน์ปลอมและบัญชีม้า', 'Fake online shops and mule accounts')],
     settings: [L('ความปลอดภัย', 'Security'), L('สถานะการป้องกัน · ประวัติการตรวจ · บัญชีเสี่ยง', 'Protection · Check history · Risk accounts')],
     profile: [L('โปรไฟล์', 'Profile'), L('ข้อมูลของคุณและความเป็นส่วนตัว', 'Your details and privacy')],
   })[view];
@@ -213,7 +213,7 @@
       </div>
       <div class="banner">
         <span class="b-ic">${ic('alert')}</span>
-        <div><b>${L('งานออนไลน์ที่ให้โอนเงินก่อน = มิจฉาชีพ', 'An online job that asks you to pay first = a scam')}</b><span>${L('สงสัยว่าถูกหลอก โทรสายด่วน AOC 1441 ได้ 24 ชม.', 'Think you are being scammed? Call the AOC hotline 1441, open 24 hours')}</span></div>
+        <div><b>${L('ของถูกผิดปกติและเร่งให้โอนก่อน = เสี่ยงถูกหลอก', 'Too cheap and pay-first pressure = likely a scam')}</b><span>${L('สงสัยว่าถูกหลอก โทรสายด่วน AOC 1441 ได้ 24 ชม.', 'Think you are being scammed? Call the AOC hotline 1441, open 24 hours')}</span></div>
       </div>`;
     $('#qAcc').addEventListener('click', openAccountCheck);
     $('#qIn').addEventListener('click', openReceive);
@@ -378,7 +378,7 @@
 
   const QUESTIONS = [
     { id: 'told', th: 'มีคนบอกหรือสั่งให้คุณโอนเงินก้อนนี้ไหม (เช่น แอดมิน นายจ้าง เจ้าหน้าที่)', en: 'Did someone tell you to send this money (an admin, an employer, an official)?', risky: 'yes' },
-    { id: 'earn', th: 'เป็นการโอนเพื่อรับงาน ค่าคอม หรือถอนเงินรางวัลใช่ไหม', en: 'Is it to get a job, earn commission or withdraw a reward?', risky: 'yes' },
+    { id: 'earn', th: 'เป็นการซื้อของจากร้านออนไลน์ที่ให้โอนก่อนใช่ไหม', en: 'Are you buying from an online seller who wants payment first?', risky: 'yes' },
     { id: 'met', th: 'คุณเคยเจอผู้รับตัวจริง หรือรู้จักกันมาก่อนไหม', en: 'Have you met the recipient in person or known them before?', risky: 'no' },
   ];
 
@@ -432,7 +432,7 @@
     const flagged = a.flagged;
     openModal(`${riskHeader(tx, a)}
       <div class="alert red" style="margin-top:12px"><strong>${L('ระบบระงับการโอนนี้', 'This transfer is blocked')}</strong>
-        ${flagged ? L('บัญชีปลายทางอยู่ในรายชื่อบัญชีเสี่ยงของธนาคาร การโอนนี้ไม่สามารถทำได้', 'The destination account is on the bank\'s risk list. This transfer cannot be made') : L('การโอนนี้จะทำได้หลังยืนยันกับธนาคารเท่านั้น งานจริงไม่เก็บเงินคนทำงาน', 'This transfer needs verification by the bank. Real jobs never charge the worker')}</div>
+        ${flagged ? L('บัญชีปลายทางอยู่ในรายชื่อบัญชีเสี่ยงของธนาคาร การโอนนี้ไม่สามารถทำได้', 'The destination account is on the bank\'s risk list. This transfer cannot be made') : L('การโอนนี้จะทำได้หลังยืนยันกับธนาคารเท่านั้น ร้านจริงไม่ควรเร่งให้โอนก่อน', 'This transfer needs verification by the bank. A real shop should not rush you to pay first')}</div>
       <div class="btn-stack">
         <a class="btn red" href="tel:1441" style="text-align:center;text-decoration:none">${L('โทรศูนย์ AOC 1441', 'Call AOC hotline 1441')}</a>
         <button class="btn ghost" id="bTrusted">${L('แจ้งผู้ติดต่อที่ไว้ใจ', 'Alert my trusted contact')} (${esc(tr(state.contacts.trusted))})</button>
@@ -455,17 +455,39 @@
 
   // ---------- quick tools ----------
   function messageVerdict(r) {
+    const why = r.reasons.map((x) => L(x.text, x.textEn)).join(L('; ', '; '));
     return r.likelyScam
-      ? L(`ข้อความนี้มีลักษณะงานออนไลน์ปลอม (${r.keywords.join(', ') || 'มีลิงก์/สัญญารายได้'}) อย่าโอนเงิน ถ้าไม่แน่ใจโทร 1441`, `This message looks like a fake online job (${r.keywords.join(', ') || 'link or income promise'}). Do not send money. If unsure, call 1441`)
-      : L('ไม่พบคำที่น่าสงสัย แต่ไม่ได้แปลว่าปลอดภัย ถ้าให้โอนก่อน อย่าโอน', 'No suspicious words found, but that does not mean it is safe. If you are asked to pay first, do not pay');
+      ? L(`ข้อความนี้มีลักษณะร้านค้าปลอม (${why}) อย่าโอนเงิน ถ้าไม่แน่ใจโทร 1441`, `This message looks like a fake shop (${why}). Do not send money. If unsure, call 1441`)
+      : L('ไม่พบสัญญาณที่น่าสงสัย แต่ไม่ได้แปลว่าปลอดภัย ถ้าให้โอนก่อน อย่าโอน', 'No suspicious signs found, but that does not mean it is safe. If you are asked to pay first, do not pay');
+  }
+  const msgSrcSI = () => L('SI อ่านความหมายข้อความ แล้วกฎความปลอดภัยคิดคะแนน', 'SI read the meaning, the safety rules computed the score');
+  const msgSrcLocal = () => L('เช็กจากคำและลักษณะข้อความในเครื่อง ไม่ได้ส่งให้ SI', 'Checked on this device by words and patterns, not sent to SI');
+  // SI reads the message and reports yes/no signals. Returns null when SI is unavailable.
+  async function readMessage(text) {
+    if (!llmAvailable) return null;
+    try {
+      const res = await fetch('/api/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+      const data = await res.json();
+      return res.ok && data.signals ? data.signals : null;
+    } catch (err) { return null; }
   }
   function wireMessageCheck(input, out) {
+    let seq = 0; let timer = null;
+    const paint = (r) => {
+      out.innerHTML = `<span${r.likelyScam ? ' style="color:var(--red)"' : ''}>${esc(messageVerdict(r))}</span>`
+        + (r.usedSignals ? `<div style="font-size:12px;opacity:.7;margin-top:4px">${esc(msgSrcSI())}</div>` : '');
+    };
     input.addEventListener('input', () => {
       const text = input.value.trim();
-      const r = E.checkMessage(text);
-      out.innerHTML = !text ? '' : r.likelyScam
-        ? `<span style="color:var(--red)">${esc(messageVerdict(r))}</span>`
-        : esc(messageVerdict(r));
+      const id = ++seq;
+      clearTimeout(timer);
+      if (!text) { out.innerHTML = ''; return; }
+      paint(E.checkMessage(text));
+      if (!llmAvailable || text.length < 20) return;
+      timer = setTimeout(async () => {
+        const signals = await readMessage(text);
+        if (id === seq && signals) paint(E.checkMessage(text, signals));
+      }, 700);
     });
   }
   function openAccountCheck() {
@@ -616,10 +638,10 @@
       <div class="chat">
         <div class="msgs" id="msgs"></div>
         <div class="chip-row">
-          ${[L('งานออนไลน์ปลอมสังเกตยังไง', 'How do I spot a fake online job?'), L('ถูกขอให้รับเงินแล้วโอนต่อ', 'I was asked to receive and forward money'), L('ถูกหลอกโอนไปแล้วทำยังไง', 'I already sent money to a scammer')].map((q) => `<button class="chip" data-q="${q}">${q}</button>`).join('')}
+          ${[L('ร้านปลอมสังเกตยังไง', 'How do I spot a fake online shop?'), L('ถูกขอให้รับเงินแล้วโอนต่อ', 'I was asked to receive and forward money'), L('ถูกหลอกโอนไปแล้วทำยังไง', 'I already sent money to a scammer')].map((q) => `<button class="chip" data-q="${q}">${q}</button>`).join('')}
         </div>
-        <form class="composer" id="askForm"><input class="input" id="askInput" placeholder="${L('ถาม หรือวางข้อความชวนงาน', 'Ask, or paste a job message')}" autocomplete="off"><button class="btn" type="submit">${L('ส่ง', 'Send')}</button></form>
-        <div class="who">${llmAvailable ? L('SI อธิบายจากกฎความปลอดภัยของระบบเท่านั้น และไม่เห็นข้อมูลส่วนตัว', 'SI only rephrases the built-in safety rules and never sees personal data') : L('โหมดออฟไลน์: คำตอบมาจาก rules engine (เปิด server.js พร้อม API key เพื่อใช้ SI อธิบาย)', 'Offline mode: answers come from the rules engine (run server.js with an API key for SI wording)')}</div>
+        <form class="composer" id="askForm"><input class="input" id="askInput" placeholder="${L('ถาม หรือวางข้อความจากร้าน', 'Ask, or paste a seller message')}" autocomplete="off"><button class="btn" type="submit">${L('ส่ง', 'Send')}</button></form>
+        <div class="who">${llmAvailable ? L('SI อ่านข้อความที่คุณวางเพื่อตอบ yes/no ตามสัญญาณ และอธิบายกฎความปลอดภัย ระบบคิดคะแนนเองและไม่เห็นข้อมูลบัญชี', 'SI reads a message you paste and answers yes/no per signal, and it rephrases the safety rules. The system computes the score itself and SI never sees account data') : L('โหมดออฟไลน์: คำตอบมาจาก rules engine (เปิด server.js พร้อม API key เพื่อใช้ SI อธิบาย)', 'Offline mode: answers come from the rules engine (run server.js with an API key for SI wording)')}</div>
       </div>`;
     drawMsgs();
     $$('[data-q]', $('#view-ask')).forEach((b) => b.addEventListener('click', () => ask(b.dataset.q)));
@@ -627,7 +649,7 @@
   }
   function drawMsgs() {
     const box = $('#msgs'); if (!box) return;
-    if (!chat.length) chat.push({ role: 'bot', text: L(`สวัสดีครับคุณ${state.profile.name} ถามเรื่องงานออนไลน์ปลอม บัญชีม้า หรือการโอนที่น่าสงสัยได้ หรือวางข้อความชวนทำงานที่ได้รับมา ผมจะช่วยเช็กให้ก่อนคุณตอบหรือโอนเงิน`, `Hi ${tr(state.profile.name)}. Ask me about fake online jobs, mule accounts or a suspicious transfer, or paste a job message you received. I will check it before you reply or pay`), src: '' });
+    if (!chat.length) chat.push({ role: 'bot', text: L(`สวัสดีครับคุณ${state.profile.name} ถามเรื่องร้านค้าออนไลน์ปลอม บัญชีม้า หรือการโอนที่น่าสงสัยได้ หรือวางข้อความจากร้านที่จะซื้อของ ผมจะช่วยเช็กให้ก่อนคุณตอบหรือโอนเงิน`, `Hi ${tr(state.profile.name)}. Ask me about fake online shops, mule accounts or a suspicious transfer, or paste a message from a seller. I will check it before you reply or pay`), src: '' });
     box.innerHTML = chat.map((m) => {
       const me = m.role === 'me';
       return `<div class="msg-row ${me ? 'me' : 'bot'}">${me ? '' : `<span class="bot-av">${ic('sparkle')}</span>`}<div class="msg ${me ? 'me' : 'bot'}">${esc(m.text)}${m.src ? `<span class="src">${esc(m.src)}</span>` : ''}</div></div>`;
@@ -636,12 +658,24 @@
   }
   async function ask(q) {
     chat.push({ role: 'me', text: q });
-    const r = E.checkMessage(q);
     const isQuestion = /(ยังไง|อย่างไร|ทำไง|คืออะไร|^(how|what|why)\b|^i (was|already)\b)/i.test(q);
-    if (!isQuestion && (r.likelyScam || r.hasLink || r.promisesMoney)) {
-      chat.push({ role: 'bot', text: messageVerdict(r), src: L('เช็กจากคำและลักษณะข้อความในเครื่อง ไม่ได้ส่งให้ SI', 'Checked on this device by words and patterns, not sent to SI') });
-      drawMsgs();
-      return;
+    let r = E.checkMessage(q);
+    const hitsRules = r.likelyScam || r.hasLink || r.cheapOffer;
+    // Long non-question text goes to SI too, so a paraphrased seller message with no keywords is still read.
+    if (!isQuestion && (hitsRules || (llmAvailable && q.length >= 20))) {
+      let signals = null;
+      if (llmAvailable) {
+        const wait = { role: 'bot', text: L('กำลังอ่านข้อความ…', 'Reading the message…'), src: '' };
+        chat.push(wait); drawMsgs();
+        signals = await readMessage(q);
+        chat.splice(chat.indexOf(wait), 1);
+        if (signals) r = E.checkMessage(q, signals);
+      }
+      if (hitsRules || (signals && r.usedSignals)) {
+        chat.push({ role: 'bot', text: messageVerdict(r), src: r.usedSignals ? msgSrcSI() : msgSrcLocal() });
+        drawMsgs();
+        return;
+      }
     }
     const local = E.answer(q);
     const draft = L(local.text, local.textEn);
@@ -700,7 +734,7 @@
           <div class="btn-stack"><button class="btn" type="submit">${L('บันทึก', 'Save')}</button></div>
         </form></div>
       <div class="card"><h3>${L('ความเป็นส่วนตัว (PDPA)', 'Privacy (PDPA)')}</h3>
-        <div class="who">${L(`ข้อมูลทั้งหมดในต้นแบบนี้เป็นข้อมูลจำลองและเก็บในเบราว์เซอร์นี้เท่านั้น SI ${llmAvailable ? 'เชื่อมต่ออยู่' : 'ไม่ได้เชื่อมต่อ'} และหากเชื่อมต่อ จะได้รับเฉพาะผลที่ระบบคำนวณแล้ว (เช่น เหตุผลที่เตือน) โดยปิดบังเลขบัตรประชาชน เบอร์โทร และเลขบัญชีก่อนส่งเสมอ`, `All data in this prototype is mock data kept only in this browser. SI is ${llmAvailable ? 'connected' : 'not connected'}. When connected, it gets only results the system has already computed (such as warning reasons), and ID numbers, phone numbers and account numbers are always masked first`)}</div>
+        <div class="who">${L(`ข้อมูลทั้งหมดในต้นแบบนี้เป็นข้อมูลจำลองและเก็บในเบราว์เซอร์นี้เท่านั้น SI ${llmAvailable ? 'เชื่อมต่ออยู่' : 'ไม่ได้เชื่อมต่อ'} และหากเชื่อมต่อ จะได้รับเฉพาะผลที่ระบบคำนวณแล้ว (เช่น เหตุผลที่เตือน) โดยปิดบังเลขบัตรประชาชน เบอร์โทร และเลขบัญชีก่อนส่งเสมอ`, `All data in this prototype is mock data kept only in this browser. SI is ${llmAvailable ? 'connected' : 'not connected'}. When connected, it gets the results the system has already computed (such as warning reasons) and any message you paste for checking. ID numbers, phone numbers, account numbers and emails are always masked first, and it never gets your transaction history`)}</div>
         <div class="btn-stack"><button class="btn ghost" id="resetBtn2">${L('รีเซ็ตข้อมูลจำลอง', 'Reset mock data')}</button></div>
       </div>`;
     $('#pForm').addEventListener('submit', (e) => {

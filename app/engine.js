@@ -80,18 +80,17 @@
     };
   }
 
-  // ---------- transfer risk (fake-job + mule patterns) ----------
+  // ---------- transfer risk (fake-shop + mule patterns) ----------
   const FAKE_JOB_WORDS = [
-    'ภารกิจ', 'คอมมิชชั่น', 'คอมมิชชัน', 'ค่าคอม', 'ปลดล็อค', 'ปลดล็อก', 'มัดจำ', 'ค่าสมัคร',
-    'ยืนยันตัวตน', 'ค่าธรรมเนียมถอน', 'อัพเกรด', 'vip', 'กดไลก์', 'รีวิวสินค้า', 'งานเสริม',
-    'รายได้เสริม', 'ทำงานที่บ้าน', 'task', 'commission', 'deposit', 'unlock', 'รับโอน', 'ถอนเงิน',
+    'โอนก่อน', 'โอนมัดจำ', 'มัดจำ', 'จองก่อน', 'หลุดจอง', 'ของหลุด', 'ถูกกว่าตลาด', 'ถูกกว่าช็อป', 'โอนด่วน', 'ด่วนก่อนหมด',
+    'ค่าประกันสินค้า', 'ค่าปลดล็อค', 'ไม่รับปลายทาง', 'ไม่นัดรับ', 'deposit', 'pay first', 'รับโอน', 'ถอนเงิน',
   ];
   // English meaning of the Thai keywords, shown to English readers.
   const WORD_EN = {
-    'ภารกิจ': 'task / mission', 'คอมมิชชั่น': 'commission', 'คอมมิชชัน': 'commission', 'ค่าคอม': 'commission fee',
-    'ปลดล็อค': 'unlock', 'ปลดล็อก': 'unlock', 'มัดจำ': 'deposit', 'ค่าสมัคร': 'sign-up fee', 'ยืนยันตัวตน': 'identity check',
-    'ค่าธรรมเนียมถอน': 'withdrawal fee', 'อัพเกรด': 'upgrade', 'กดไลก์': 'paid likes', 'รีวิวสินค้า': 'product reviews',
-    'งานเสริม': 'side job', 'รายได้เสริม': 'extra income', 'ทำงานที่บ้าน': 'work from home', 'รับโอน': 'receive transfers', 'ถอนเงิน': 'withdraw money',
+    'โอนก่อน': 'pay first', 'โอนมัดจำ': 'send a deposit', 'มัดจำ': 'deposit', 'จองก่อน': 'reserve first', 'หลุดจอง': 'dropped pre-order',
+    'ของหลุด': 'leftover deal', 'ถูกกว่าตลาด': 'below market price', 'ถูกกว่าช็อป': 'cheaper than the store', 'โอนด่วน': 'transfer urgently',
+    'ด่วนก่อนหมด': 'hurry before it is gone', 'ค่าประกันสินค้า': 'item insurance fee', 'ค่าปลดล็อค': 'unlock fee', 'ไม่รับปลายทาง': 'no cash on delivery',
+    'ไม่นัดรับ': 'no meet-up', 'รับโอน': 'receive transfers', 'ถอนเงิน': 'withdraw money',
   };
   const glossWord = (w) => (WORD_EN[w] ? `“${w}” (${WORD_EN[w]})` : `“${w}”`);
   function findKeywords(text) {
@@ -162,22 +161,22 @@
       const seq = [...recentNew.map((t) => t.amount), amount];
       const increasing = seq.every((v, i) => i === 0 || v > seq[i - 1]);
       if (increasing) {
-        add(30, 'escalation', `นี่คือการโอนครั้งที่ ${seq.length} ไปยังบัญชีใหม่ในสัปดาห์นี้ และยอดสูงขึ้นทุกครั้ง (${seq.map(money).join(' → ')}) ซึ่งเป็นรูปแบบเดียวกับงานออนไลน์ปลอม`,
-          `Transfer no. ${seq.length} to a new account this week, each one larger (${seq.map(money).join(' → ')}). This is the fake online job pattern`);
+        add(30, 'escalation', `นี่คือการโอนครั้งที่ ${seq.length} ไปยังบัญชีใหม่ในสัปดาห์นี้ และยอดสูงขึ้นทุกครั้ง (${seq.map(money).join(' → ')}) ซึ่งเป็นรูปแบบที่ร้านปลอมใช้เรียกเก็บเงินเพิ่ม`,
+          `Transfer no. ${seq.length} to a new account this week, each one larger (${seq.map(money).join(' → ')}). Fake shops use this pattern to ask for more money`);
       }
     }
 
     const kw = findKeywords(`${tx.note || ''} ${tx.name || ''}`);
-    if (kw.length) add(20, 'keywords', `ข้อความในรายการมีคำที่มักพบในงานออนไลน์ปลอม: “${kw.slice(0, 3).join('”, “')}”`,
-      `The transfer text has words common in fake online jobs: ${kw.slice(0, 3).map(glossWord).join(', ')}`);
+    if (kw.length) add(20, 'keywords', `ข้อความในรายการมีคำที่มักพบในการหลอกขายของ: “${kw.slice(0, 3).join('”, “')}”`,
+      `The transfer text has words common in fake shop scams: ${kw.slice(0, 3).map(glossWord).join(', ')}`);
 
     // bait: small money from an unknown party in the last 72h, then money out to a new account
     const threeDaysAgo = new Date(when.getTime() - 3 * DAY);
     const inbound = state.transactions.filter((t) => t.type === 'in' && toDate(t.date) >= threeDaysAgo && toDate(t.date) <= when
       && firstSeen.get(txKey(t)) >= new Date(when.getTime() - 30 * DAY) && t.category !== 'salary');
     const bait = inbound.find((t) => t.amount <= 1000);
-    if (bait && isNew) add(15, 'bait', `เพิ่งได้รับเงินเล็กน้อย (${money(bait.amount)}) จาก “${bait.counterparty}” ที่ไม่เคยรู้จัก มิจฉาชีพงานออนไลน์มักจ่ายค่าคอมเล็กๆ ก่อนเพื่อให้เหยื่อไว้ใจ`,
-      `You just got a small payment (${money(bait.amount)}) from an unknown sender, “${bait.counterparty}”. Job scammers often pay a small commission first to win trust`);
+    if (bait && isNew) add(15, 'bait', `เพิ่งได้รับเงินเล็กน้อย (${money(bait.amount)}) จาก “${bait.counterparty}” ที่ไม่เคยรู้จัก มิจฉาชีพมักโอนเงินก้อนเล็กมาก่อนเพื่อให้เหยื่อไว้ใจ`,
+      `You just got a small payment (${money(bait.amount)}) from an unknown sender, “${bait.counterparty}”. Scammers often send a small amount first to win trust`);
 
     // mule: money from a stranger is being forwarded on
     const twoDaysAgo = new Date(when.getTime() - 2 * DAY);
@@ -245,33 +244,72 @@
   }
 
   // ---------- Ask tab: scam and mule guidance (rules only) ----------
-  const SCAM_TIPS = 'สัญญาณของงานออนไลน์ปลอม: ได้ค่าคอมเล็กๆ ก่อน แล้วถูกขอให้โอน "ค่าสมัคร/ค่าปลดล็อค/มัดจำ" ที่สูงขึ้นเรื่อยๆ ไปยังบัญชีใหม่ทุกครั้ง งานจริงไม่เก็บเงินคนสมัคร ถ้าไม่แน่ใจโทร 1441 (ศูนย์ AOC) ก่อนโอน';
+  const SCAM_TIPS = 'สัญญาณของร้านค้าออนไลน์ปลอม: ราคาถูกกว่าตลาดผิดปกติ เร่งให้โอนก่อน ไม่รับเก็บเงินปลายทางหรือนัดรับ และให้โอนเข้าบัญชีส่วนตัวที่ไม่เคยโอน ถ้าไม่แน่ใจโทร 1441 (ศูนย์ AOC) ก่อนโอน';
   const MULE_TIPS = 'ถ้ามีคนให้รับเงินแล้วขอให้โอนต่อ นั่นคือบัญชีม้า ซึ่งมีความผิดทางกฎหมายแม้ไม่รู้ตัว ให้หยุดโอนและโทร 1441 ทันที';
   const AFTER_SCAM = 'ถ้าโอนให้มิจฉาชีพไปแล้ว ให้ทำทันที: 1) โทรหาธนาคารของคุณเพื่อขอระงับบัญชีปลายทาง 2) โทร 1441 (ศูนย์ AOC ตลอด 24 ชั่วโมง) 3) แจ้งความออนไลน์ที่ thaipoliceonline.go.th 4) เก็บหลักฐาน เช่น แชท สลิป และเลขบัญชีปลายทาง ยิ่งแจ้งเร็ว ยิ่งมีโอกาสระงับเงินได้ทัน';
-  const SCAM_TIPS_EN = 'Signs of a fake online job: you get a small commission first, then you are asked to pay a growing "sign-up / unlock / deposit" fee to a new account each time. Real jobs never charge applicants. If unsure, call 1441 (the AOC anti-scam hotline) before you transfer.';
+  const SCAM_TIPS_EN = 'Signs of a fake online shop: a price far below market, pressure to pay first, no cash on delivery or meet-up, and payment to a personal account you have never used. If unsure, call 1441 (the AOC anti-scam hotline) before you transfer.';
   const MULE_TIPS_EN = 'If someone asks you to receive money and pass it on, that is a mule account. It is a crime even if you did not know. Stop transferring and call 1441 now.';
   const AFTER_SCAM_EN = 'If you already sent money to a scammer, do this now: 1) call your bank to freeze the receiving account 2) call 1441 (AOC, open 24 hours) 3) report online at thaipoliceonline.go.th 4) keep evidence such as chats, slips and the account number. The sooner you report, the better the chance of freezing the money.';
-  const HELP_EN = 'Ask me about fake online jobs, mule accounts or a suspicious transfer, for example “How do I spot a fake online job?” or “I was asked to pass money on”.';
+  const HELP_EN = 'Ask me about fake online shops, mule accounts or a suspicious transfer, for example “How do I spot a fake online shop?” or “I was asked to pass money on”.';
 
   function answer(question) {
     const q = String(question || '').toLowerCase();
     if (/(ไปแล้ว|แจ้งความ|อายัด|ขอเงินคืน|already|report|refund|money back)/.test(q)) return { text: AFTER_SCAM, textEn: AFTER_SCAM_EN, facts: { intent: 'after_scam' } };
     if (/(ม้า|รับโอน|โอนต่อ|mule|forward|pass (it|money) on|receive money)/.test(q)) return { text: MULE_TIPS, textEn: MULE_TIPS_EN, facts: { intent: 'mule_tips' } };
-    if (/(มิจฉา|โกง|scam|งานออนไลน์|ปลอดภัย|หลอก|fake|fraud|online job|safe)/.test(q)) return { text: SCAM_TIPS, textEn: SCAM_TIPS_EN, facts: { intent: 'scam_tips' } };
+    if (/(มิจฉา|โกง|scam|ร้าน|ซื้อของ|ปลอดภัย|หลอก|fake|fraud|shop|seller|safe)/.test(q)) return { text: SCAM_TIPS, textEn: SCAM_TIPS_EN, facts: { intent: 'scam_tips' } };
     return {
-      text: 'ถามได้เรื่องงานออนไลน์ปลอม บัญชีม้า หรือการโอนที่น่าสงสัยครับ เช่น “งานออนไลน์ปลอมสังเกตยังไง” หรือ “ถูกขอให้โอนต่อต้องทำยังไง”',
+      text: 'ถามได้เรื่องร้านค้าออนไลน์ปลอม บัญชีม้า หรือการโอนที่น่าสงสัยครับ เช่น “ร้านปลอมสังเกตยังไง” หรือ “ถูกขอให้โอนต่อต้องทำยังไง”',
       textEn: HELP_EN,
       facts: { intent: 'help' },
     };
   }
 
-  // Check a pasted message (LINE/SMS) for fake-job patterns.
-  function checkMessage(text) {
+  // Signals the LLM may report about a pasted message. The LLM answers yes/no per signal only;
+  // wording and weights live here, so the score stays deterministic and auditable.
+  const MESSAGE_SIGNALS = [
+    { key: 'pay_before_goods', w: 30, text: 'ให้โอนเงินเต็มจำนวนหรือมัดจำก่อนได้ของ', textEn: 'asks you to pay or send a deposit before you get the item',
+      desc: 'the seller asks the reader to pay in full or send a deposit before receiving the item' },
+    { key: 'price_too_low', w: 25, text: 'ราคาถูกกว่าตลาดผิดปกติ', textEn: 'offers a price far below market',
+      desc: 'the price is unusually low for the item, such as a phone far below the normal price' },
+    { key: 'no_safe_option', w: 20, text: 'ไม่ยอมเก็บเงินปลายทาง ไม่ให้นัดรับหรือดูของ', textEn: 'refuses cash on delivery, meet-up or inspection',
+      desc: 'the seller refuses cash on delivery, meeting in person, inspecting the item or using a marketplace checkout' },
+    { key: 'pressure_urgency', w: 15, text: 'เร่งให้รีบโอนก่อนของหมด', textEn: 'pressures you to pay before it is gone',
+      desc: 'the seller creates urgency, such as limited stock, other buyers waiting or a short deadline' },
+    { key: 'personal_account', w: 20, text: 'ให้โอนเข้าบัญชีชื่อบุคคลหรือชื่อไม่ตรงกับร้าน', textEn: 'asks for payment to a personal or unrelated account name',
+      desc: 'payment goes to a personal account or a name that does not match the shop' },
+    { key: 'move_off_platform', w: 15, text: 'พาออกจากแพลตฟอร์มไปคุยหรือจ่ายในแชทส่วนตัว', textEn: 'moves you off the platform to a private chat',
+      desc: 'the seller asks the reader to continue or pay in a private chat or outside link instead of the platform' },
+  ];
+  const SIGNAL_KEYS = MESSAGE_SIGNALS.map((s) => s.key);
+  const SIGNAL_WEIGHT = Object.fromEntries(MESSAGE_SIGNALS.map((s) => [s.key, s.w]));
+
+  // Keep only known signal keys that are exactly `true`. Anything else from the LLM is ignored.
+  function sanitizeSignals(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const k of SIGNAL_KEYS) if (raw[k] === true) out[k] = true;
+    return out;
+  }
+
+  // Rule checks always run. LLM signals (optional) add points on top; the engine computes the score.
+  function checkMessage(text, llmSignals) {
     const kw = findKeywords(text);
     const hasLink = /(https?:\/\/|line\.me|bit\.ly|t\.me)/i.test(text);
-    const promisesMoney = /(per day|a day\b|\/day|earn|income|วันละ|รายได้|ได้เงิน|\d+\s*(บาท|฿)\s*\/?\s*(วัน|ชั่วโมง))/i.test(text);
-    const score = Math.min(100, kw.length * 20 + (hasLink ? 15 : 0) + (promisesMoney ? 20 : 0));
-    return { score, keywords: kw, hasLink, promisesMoney, likelyScam: score >= 40 };
+    const cheapOffer = /(ราคาถูก|ถูกมาก|ถูกกว่า|ครึ่งราคา|หลุดจอง|ของหลุด|cheap|half price|discount)/i.test(text);
+    const sig = sanitizeSignals(llmSignals);
+    const reasons = [];
+    if (kw.length) reasons.push({ key: 'keywords', text: `คำที่มักพบในร้านปลอม: “${kw.slice(0, 3).join('”, “')}”`, textEn: `words common in fake shops: ${kw.slice(0, 3).map(glossWord).join(', ')}` });
+    if (hasLink) reasons.push({ key: 'link', text: 'มีลิงก์ให้กดออกไปนอกแชท', textEn: 'contains a link to click outside the chat' });
+    if (cheapOffer) reasons.push({ key: 'cheap', text: 'ชูราคาถูกผิดปกติ', textEn: 'pushes an unusually cheap price' });
+    for (const s of MESSAGE_SIGNALS) if (sig[s.key]) reasons.push({ key: s.key, text: s.text, textEn: s.textEn });
+    const ruleScore = Math.min(100, kw.length * 20 + (hasLink ? 15 : 0) + (cheapOffer ? 20 : 0));
+    const signalScore = Object.keys(sig).reduce((n, k) => n + SIGNAL_WEIGHT[k], 0);
+    const score = Math.min(100, ruleScore + signalScore);
+    return {
+      score, keywords: kw, hasLink, cheapOffer, reasons,
+      signals: Object.keys(sig), usedSignals: Object.keys(sig).length > 0,
+      likelyScam: score >= 40,
+    };
   }
 
   // Mask PII before anything leaves the device/bank (PDPA).
@@ -287,6 +325,7 @@
   const api = {
     DAY, money, normAccount, billsDue, baseline,
     assessTransfer, muleAlert, applyTransaction, answer, checkMessage, maskPII, findKeywords,
+    messageSignals: MESSAGE_SIGNALS, sanitizeSignals,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Engine = api;

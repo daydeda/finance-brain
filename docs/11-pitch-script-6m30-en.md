@@ -57,7 +57,7 @@ Three: it responds by level. Low: transfer. Caution: warn. High: hold. Critical:
 
 We use SI in two ways. First, to build the prototype: it helped write the code, the scoring rules and the tests.
 
-Second, inside the system. The risk score comes from rules and behaviour statistics. The language model has one job: explaining the reasons in plain words. It does not calculate money and it does not decide. Personal data is masked before anything is sent to it.
+Second, inside the system. The risk score comes from rules and behaviour statistics. The language model has two jobs: reading a seller's message into yes or no warning signs, and explaining the reasons in plain words. It does not calculate money and it does not decide. Personal data is masked before anything is sent to it.
 
 The system can warn or hold on its own, but it never moves money for the user. Critical transactions need the bank to verify.
 

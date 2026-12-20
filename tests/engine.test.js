@@ -20,14 +20,13 @@ test('normal transfer to a known friend is low risk', () => {
   assert.strictEqual(a.signals.length, 0);
 });
 
-test('fake-job scenario escalates medium → high → critical', () => {
+test('fake-shop scenario escalates medium → high → critical', () => {
   const s = fresh();
-  const steps = D.SCENARIOS.find((x) => x.id === 'fakejob').steps;
-  E.applyTransaction(s, { ...steps[0].tx, date: NOW });
-  const a1 = transfer(s, steps[1].form, new Date(NOW.getTime() + 5 * 60000));
-  const a2 = transfer(s, steps[2].form, new Date(NOW.getTime() + 15 * 60000));
+  const steps = D.SCENARIOS.find((x) => x.id === 'fakeshop').steps;
+  const a1 = transfer(s, steps[0].form, new Date(NOW.getTime() + 5 * 60000));
+  const a2 = transfer(s, steps[1].form, new Date(NOW.getTime() + 15 * 60000));
   const night = new Date(NOW); night.setDate(night.getDate() + 1); night.setHours(2, 10, 0, 0);
-  const a3 = E.assessTransfer(s, { ...steps[3].form, when: night }, night);
+  const a3 = E.assessTransfer(s, { ...steps[2].form, when: night }, night);
   assert.strictEqual(a1.level, 'medium');
   assert.strictEqual(a2.level, 'high');
   assert.ok(a2.signals.some((x) => x.code === 'escalation'));
@@ -69,7 +68,7 @@ test('impact reports the balance left after the transfer', () => {
 });
 
 test('Ask tab answers scam and mule questions from rules', () => {
-  assert.strictEqual(E.answer('งานออนไลน์ปลอมสังเกตยังไง').facts.intent, 'scam_tips');
+  assert.strictEqual(E.answer('ร้านปลอมสังเกตยังไง').facts.intent, 'scam_tips');
   assert.strictEqual(E.answer('ถูกขอให้รับเงินแล้วโอนต่อ').facts.intent, 'mule_tips');
   assert.strictEqual(E.answer('ทำอะไรได้บ้าง').facts.intent, 'help');
   assert.strictEqual(E.answer('ถูกหลอกโอนไปแล้วทำยังไง').facts.intent, 'after_scam');
@@ -81,9 +80,25 @@ test('PII is masked before leaving the device', () => {
   assert.ok(m.includes('[THAI-ID]') && m.includes('[ACCOUNT]') && m.includes('[EMAIL]') && m.includes('[PHONE]'));
 });
 
-test('message checker flags fake-job text', () => {
-  const r = E.checkMessage('รับสมัครงานกดไลก์ วันละ 500 บาท สมัคร VIP ปลดล็อคคอมมิชชั่น line.me/abc');
+test('message checker flags fake-shop text', () => {
+  const r = E.checkMessage('iPhone 13 ราคาถูกกว่าตลาด โอนมัดจำก่อน ของหลุดจอง line.me/abc');
   assert.ok(r.likelyScam);
+});
+
+test('LLM signals with no keywords still flag a paraphrased fake shop', () => {
+  const text = 'เครื่องนี้ 7,900 เองค่ะ จ่ายมาเลยนะคะ เดี๋ยวค่อยส่งให้';
+  assert.ok(!E.checkMessage(text).likelyScam);
+  const r = E.checkMessage(text, { pay_before_goods: true, price_too_low: true });
+  assert.ok(r.likelyScam);
+  assert.ok(r.usedSignals && r.reasons.some((x) => x.key === 'pay_before_goods'));
+});
+
+test('one signal alone does not flag, and the score comes only from known true signals', () => {
+  assert.ok(!E.checkMessage('hello', { pay_before_goods: true }).likelyScam);
+  // Junk from the LLM (fake score, unknown keys, non-true values) must not change the score.
+  const r = E.checkMessage('hello', { score: 100, made_up: true, pay_before_goods: 'yes' });
+  assert.equal(r.score, 0);
+  assert.equal(r.usedSignals, false);
 });
 
 test('every risk reason and Ask answer has an English version', () => {

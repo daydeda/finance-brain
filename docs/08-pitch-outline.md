@@ -6,7 +6,7 @@
 | 0:30–1:00 | Problem | Fake online jobs: small commission → "unlock" fees → growing transfers → savings gone. Victims are convinced, so warnings that need suspicion don't work. Bank app only shows a balance. |
 | 1:00–1:30 | Insight | A scam that looks normal to the victim looks **abnormal in their own money**. |
 | 1:30–3:00 | **Live demo** | See script below. |
-| 3:00–3:40 | How it works | Rules engine / behavioural ML / LLM explains only. Tiered autonomy table. CFR + user baseline. PDPA: no new data, LLM sees computed facts only. |
+| 3:00–3:40 | How it works | Rules engine / behavioural baseline / LLM reads pasted messages into yes/no signals and explains, but never decides. Tiered autonomy table. CFR + user baseline. PDPA: no new data, LLM sees masked message text and computed facts only. |
 | 3:40–4:20 | Business model | Free for users, bank pays (license + performance). Fewer losses + customer trust. Pilot in K PLUS / MAKE. Assumptions labelled. |
 | 4:20–4:50 | Why now / why us | BOT already pushing banks to warn customers in real time with CFR data; Kakao Bank proves behaviour-based detection works; we add the user-facing layer. |
 | 4:50–5:00 | Close | "We don't wait for users to suspect a scam. We notice it in their money." |
