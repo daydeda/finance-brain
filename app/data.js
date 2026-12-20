@@ -85,7 +85,7 @@
       transactions: tx,
       flagged: FLAGGED.map((f) => ({ ...f })),
       audit: [],
-      contacts: { trusted: 'แม่ (081-xxx-xxxx)' },
+      contacts: { trusted: 'คอลเซ็นเตอร์ธนาคาร (02-888-8888)' },
     };
   }
 

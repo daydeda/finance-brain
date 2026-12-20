@@ -14,7 +14,7 @@
   const locale = () => L('th-TH', 'en-US');
   // English display for the seed and scenario data. Stored values stay Thai, because the engine reads them.
   const DATA_EN = {
-    'มายด์': 'Mind', 'พนักงานบัญชี (ทำงานปีแรก)': 'Accountant (first year)', 'แม่': 'Mom', 'แม่ (081-xxx-xxxx)': 'Mom (081-xxx-xxxx)',
+    'มายด์': 'Mind', 'พนักงานบัญชี (ทำงานปีแรก)': 'Accountant (first year)', 'แม่': 'Mom', 'แม่ (081-xxx-xxxx)': 'Mom (081-xxx-xxxx)', 'คอลเซ็นเตอร์ธนาคาร (02-888-8888)': 'Bank call center (02-888-8888)',
     'ต้น (เพื่อน)': 'Ton (friend)', 'ฟ้า (รูมเมท)': 'Fah (roommate)', 'พี่บอส (ที่ทำงาน)': 'Boss (coworker)',
     'บริษัท นายจ้าง (เงินเดือน)': 'Employer Co. (salary)', 'เงินเก็บ (Cloud Pocket)': 'Savings (Cloud Pocket)',
     'ค่าหอพัก': 'Dorm rent', 'ค่าโทรศัพท์': 'Phone bill', 'ร้านข้าวมันไก่': 'Chicken rice shop', 'ร้านกาแฟ': 'Coffee shop',
@@ -98,7 +98,12 @@
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return { notifSeen: [], ...JSON.parse(raw) };
+      if (raw) {
+        const saved = { notifSeen: [], ...JSON.parse(raw) };
+        // Data saved before the bank became the default contact still holds the old value.
+        if (saved.contacts && saved.contacts.trusted === 'แม่ (081-xxx-xxxx)') saved.contacts.trusted = D.createSeed(new Date()).contacts.trusted;
+        return saved;
+      }
     } catch (e) { /* storage unavailable */ }
     return { notifSeen: [], ...D.createSeed(new Date()) };
   }
@@ -244,6 +249,8 @@
           <label class="f" for="tNote">${L('บันทึกช่วยจำ', 'Note')}</label>
           <input class="input" id="tNote" value="${esc(f.note || '')}">
           <div class="who" data-gloss="tNote"></div>
+          <label class="f" for="tMsg">${L('ข้อความที่คนนี้ส่งมา (ไม่บังคับ วางได้ถ้ามี)', 'Message this person sent you (optional, paste if any)')}</label>
+          <textarea class="input" id="tMsg" rows="2" placeholder="${L('เช่น ข้อความจากร้านหรือจากคนที่บอกให้โอน', 'e.g. the seller or the person who asked you to pay')}"></textarea>
           <label class="toggle"><input type="checkbox" id="tTimeOn" ${f.time ? 'checked' : ''}> ${L('จำลองเวลาโอน (สำหรับเดโม)', 'Simulate transfer time (demo)')}</label>
           <input class="input mono" id="tTime" type="time" value="${f.time || '02:10'}" ${f.time ? '' : 'hidden'}>
           <div class="btn-stack"><button class="btn" type="submit">${L('ถัดไป', 'Next')}</button></div>
@@ -276,14 +283,17 @@
     return d;
   }
 
-  function submitTransfer() {
+  async function submitTransfer() {
     const tx = {
       account: $('#tAcc').value.trim(), name: $('#tName').value.trim(),
       amount: parseAmount($('#tAmt').value), note: $('#tNote').value.trim(), when: transferTime(),
+      pastedMessage: $('#tMsg').value.trim(),
     };
     if (!tx.account || !tx.name || !(tx.amount > 0)) return toast(L('กรอกข้อมูลให้ครบ', 'Please fill in all fields'));
     if (!fullAccount(tx.account)) return toast(L('เลขบัญชีต้องมี 10 หลัก', 'Account number must have 10 digits'));
     if (tx.amount > state.profile.balance + state.profile.emergencyFund) return toast(L('ยอดเงินไม่พอ', 'Not enough money'));
+    // SI reads the pasted message into yes/no signals; the engine scores them. Not stored in the audit log.
+    if (tx.pastedMessage && llmAvailable) tx.messageSignals = await readMessage(tx.pastedMessage);
     const a = E.assessTransfer(state, tx, tx.when);
     if (a.level === 'low') { execute(tx, a, 'allowed'); return; }
     showRisk(tx, a);
@@ -428,6 +438,15 @@
     }, 1000);
   }
 
+  // Calls the saved contact (the bank call center by default). Without a dialable number it only alerts (mock).
+  function contactButton() {
+    const contact = state.contacts.trusted;
+    const number = (contact.match(/\d[\d-]{2,}\d/) || [''])[0];
+    return number && !/x/i.test(contact)
+      ? `<a class="btn ghost" href="tel:${number.replace(/-/g, '')}" style="text-align:center;text-decoration:none">${L('โทร', 'Call')} ${esc(tr(contact))}</a>`
+      : `<button class="btn ghost" id="bTrusted">${L('แจ้งผู้ติดต่อที่ไว้ใจ', 'Alert my trusted contact')} (${esc(tr(contact))})</button>`;
+  }
+
   function showBlock(tx, a) {
     const flagged = a.flagged;
     openModal(`${riskHeader(tx, a)}
@@ -435,13 +454,14 @@
         ${flagged ? L('บัญชีปลายทางอยู่ในรายชื่อบัญชีเสี่ยงของธนาคาร การโอนนี้ไม่สามารถทำได้', 'The destination account is on the bank\'s risk list. This transfer cannot be made') : L('การโอนนี้จะทำได้หลังยืนยันกับธนาคารเท่านั้น ร้านจริงไม่ควรเร่งให้โอนก่อน', 'This transfer needs verification by the bank. A real shop should not rush you to pay first')}</div>
       <div class="btn-stack">
         <a class="btn red" href="tel:1441" style="text-align:center;text-decoration:none">${L('โทรศูนย์ AOC 1441', 'Call AOC hotline 1441')}</a>
-        <button class="btn ghost" id="bTrusted">${L('แจ้งผู้ติดต่อที่ไว้ใจ', 'Alert my trusted contact')} (${esc(tr(state.contacts.trusted))})</button>
+        ${contactButton()}
         ${flagged ? '' : `<button class="btn ghost" id="bVerify" aria-expanded="false">${L('ยืนยันกับเจ้าหน้าที่ธนาคาร (จำลอง)', 'Verify with bank staff (mock)')}</button><div class="verify" id="verifyStep" hidden><b>${L('จำลอง:', 'Mock:')}</b> ${L('เจ้าหน้าที่ธนาคารโทรยืนยันแล้วว่าไม่ใช่มิจฉาชีพ ใช่ไหม?', 'Has bank staff called and confirmed this is not a scam?')}<div class="btn-stack"><button class="btn red" id="vYes">${L('ใช่ เจ้าหน้าที่ยืนยันแล้ว ปล่อยรายการ', 'Yes, staff confirmed, release it')}</button><button class="btn ghost" id="vNo">${L('ไม่ใช่ คงการระงับไว้', 'No, keep it blocked')}</button></div></div>`}
         <button class="btn" id="bCancel">${L('ยกเลิกการโอน', 'Cancel transfer')}</button>
       </div>
       <div class="who" style="margin-top:10px">${L('ระบบตัดสินใจเองได้แค่ “เตือน” และ “ระงับ” การปล่อยรายการที่เสี่ยงสูงต้องผ่านคนเสมอ (human-in-the-loop)', 'On its own the system can only warn or hold. Releasing a high-risk transfer always needs a person (human-in-the-loop)')}</div>`);
     audit(tx, a, 'blocked');
-    $('#bTrusted').onclick = () => toast(L('ส่งการแจ้งเตือนไปยังผู้ติดต่อที่ไว้ใจแล้ว (จำลอง)', 'Alert sent to your trusted contact (mock)'));
+    const bTrusted = $('#bTrusted');
+    if (bTrusted) bTrusted.onclick = () => toast(L('ส่งการแจ้งเตือนไปยังผู้ติดต่อที่ไว้ใจแล้ว (จำลอง)', 'Alert sent to your trusted contact (mock)'));
     $('#bCancel').onclick = () => { closeModal(); toast(L('ยกเลิกการโอนแล้ว', 'Transfer cancelled')); show('home'); };
     const v = $('#bVerify');
     if (v) {
@@ -730,7 +750,7 @@
       <div class="card"><h3>${L('ข้อมูลของฉัน', 'My details')}</h3>
         <form id="pForm">
           ${field('pName', L('ชื่อ', 'Name'), tr(p.name))}
-          ${field('pTrust', L('ผู้ติดต่อที่ไว้ใจ', 'Trusted contact'), tr(state.contacts.trusted))}
+          ${field('pTrust', L('ผู้ติดต่อเมื่อเสี่ยง (ค่าเริ่มต้น: ธนาคาร)', 'Contact when at risk (default: your bank)'), tr(state.contacts.trusted))}
           <div class="btn-stack"><button class="btn" type="submit">${L('บันทึก', 'Save')}</button></div>
         </form></div>
       <div class="card"><h3>${L('ความเป็นส่วนตัว (PDPA)', 'Privacy (PDPA)')}</h3>

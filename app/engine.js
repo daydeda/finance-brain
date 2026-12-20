@@ -166,9 +166,18 @@
       }
     }
 
-    const kw = findKeywords(`${tx.note || ''} ${tx.name || ''}`);
+    const kw = findKeywords(`${tx.note || ''} ${tx.name || ''} ${tx.pastedMessage || ''}`);
     if (kw.length) add(20, 'keywords', `ข้อความในรายการมีคำที่มักพบในการหลอกขายของ: “${kw.slice(0, 3).join('”, “')}”`,
       `The transfer text has words common in fake shop scams: ${kw.slice(0, 3).map(glossWord).join(', ')}`);
+
+    // message: the user pasted the message they were sent; SI read it into yes/no signals.
+    const msgSig = sanitizeSignals(tx.messageSignals);
+    const msgHits = MESSAGE_SIGNALS.filter((s) => msgSig[s.key]);
+    if (msgHits.length) {
+      const pts = Math.min(50, msgHits.reduce((n, s) => n + s.w, 0));
+      add(pts, 'message', `ข้อความที่ผู้ติดต่อส่งมามีสัญญาณหลอกลวง: ${msgHits.map((s) => s.text).join('; ')}`,
+        `The message the payee sent has warning signs: ${msgHits.map((s) => s.textEn).join('; ')}`);
+    }
 
     // bait: small money from an unknown party in the last 72h, then money out to a new account
     const threeDaysAgo = new Date(when.getTime() - 3 * DAY);

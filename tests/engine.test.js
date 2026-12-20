@@ -121,3 +121,25 @@ test('every risk reason and Ask answer has an English version', () => {
   assert.strictEqual(E.answer('I already sent money to a scammer').facts.intent, 'after_scam');
   assert.ok(E.answer('hello').textEn);
 });
+
+test('pasted message signals raise a transfer to medium or higher', () => {
+  const s = fresh();
+  const base = { name: 'ร้านใหม่', account: '999-9-99999-9', amount: 2500, when: NOW };
+  const plain = E.assessTransfer(s, base, NOW);
+  const warned = E.assessTransfer(s, { ...base, messageSignals: { pay_before_goods: true, pressure_urgency: true } }, NOW);
+  assert.ok(warned.score > plain.score);
+  assert.ok(warned.signals.some((x) => x.code === 'message'));
+  assert.ok(['medium', 'high', 'critical'].includes(warned.level));
+});
+
+test('pasted text with fake-shop keywords still counts when SI is off', () => {
+  const s = fresh();
+  const a = E.assessTransfer(s, { name: 'ต้น (เพื่อน)', account: '014-2-11223-3', amount: 450, pastedMessage: 'ของหลุดจอง โอนมัดจำก่อนนะ', when: NOW }, NOW);
+  assert.ok(a.signals.some((x) => x.code === 'keywords'));
+});
+
+test('clean transfer with no pasted message is unchanged', () => {
+  const s = fresh();
+  const a = E.assessTransfer(s, { name: 'ต้น (เพื่อน)', account: '014-2-11223-3', amount: 450, note: 'หารค่าข้าว', when: NOW }, NOW);
+  assert.strictEqual(a.level, 'low');
+});
