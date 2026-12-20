@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00873f">
+  <title>Finance Brain — prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stage">
+    <aside class="side" id="side">
+      <div class="side-head">
+        <div class="eyebrow" data-en="Cybersecurity Tech Camp 2026 · SI to Protect People · Problem #2">Cybersecurity Tech Camp 2026 · SI to Protect People · โจทย์ #2</div>
+        <h1>Personal Finance Brain</h1>
+        <p data-en="A new feature for a mobile banking app: it checks every transfer and stops money going to fake online job scammers, using the user's own transfer behaviour">ฟีเจอร์ใหม่ในแอปธนาคารบนมือถือ: ตรวจการโอนทุกครั้งและหยุดการโอนให้มิจฉาชีพงานออนไลน์ปลอม ด้วยพฤติกรรมการโอนของผู้ใช้เอง</p>
+      </div>
+
+      <div class="side-section">
+        <h2 data-en="Response by risk level">ระบบตอบสนองตามระดับความเสี่ยง</h2>
+        <ul class="tiers">
+          <li><i class="t-dot low"></i><span data-en="<b>Low</b> transfers instantly"><b>ต่ำ</b> โอนได้ทันที ไม่รบกวน</span></li>
+          <li><i class="t-dot medium"></i><span data-en="<b>Caution</b> warn + user confirms"><b>ควรระวัง</b> เตือน + ให้ผู้ใช้ยืนยัน</span></li>
+          <li><i class="t-dot high"></i><span data-en="<b>High</b> hold + questions"><b>สูง</b> พักรายการ + ถามคำถาม</span></li>
+          <li><i class="t-dot critical"></i><span data-en="<b>Critical / CFR</b> blocked until a person verifies"><b>อันตราย / CFR</b> ระงับจนกว่าคนจะยืนยัน</span></li>
+        </ul>
+      </div>
+
+      <div class="side-section">
+        <h2 data-en="Demo scenarios">สถานการณ์จำลองสำหรับเดโม</h2>
+        <div id="scenarios"></div>
+      </div>
+      <div class="side-section">
+        <h2 data-en="System time">เวลาที่ใช้ในระบบ</h2>
+        <div class="row"><span id="clock" class="mono"></span></div>
+        <p class="hint" data-en="Every number is computed from mock data stored only in this browser">ทุกตัวเลขคำนวณจากข้อมูลจำลองที่เก็บในเบราว์เซอร์นี้เท่านั้น</p>
+      </div>
+      <div class="side-section">
+        <h2 data-en="Mock data (demo only)">ตั้งค่าข้อมูลจำลอง (เฉพาะเดโม)</h2>
+        <form id="demoForm" class="demo-form">
+          <label class="f" for="dBal" data-en="Account balance">ยอดในบัญชี</label><input class="input mono" id="dBal" type="number" min="0" step="0.01">
+          <label class="f" for="dEm" data-en="Emergency fund">เงินสำรองฉุกเฉิน</label><input class="input mono" id="dEm" type="number" min="0" step="0.01">
+          <div class="btn-stack"><button class="btn small" type="submit" data-en="Save">บันทึก</button></div>
+        </form>
+      </div>
+      <div class="side-section">
+        <button class="btn ghost small" id="resetBtn" data-en="Reset mock data">รีเซ็ตข้อมูลจำลอง</button>
+        <p class="hint" data-en="Concept prototype · styled after a mobile banking app to show real-world use. It is not any bank's app, and all data is mock data">ต้นแบบแนวคิด (concept prototype) · หน้าตาอ้างอิงแอปธนาคารบนมือถือเพื่อให้เห็นภาพการใช้งานจริง ไม่ใช่แอปของธนาคารใด และข้อมูลทั้งหมดเป็นข้อมูลจำลอง</p>
+      </div>
+    </aside>
+
+    <main class="phone" id="phone" data-view="home">
+      <div class="island" aria-hidden="true"></div>
+      <header class="topbar">
+        <div class="statusbar" aria-hidden="true">
+          <span id="sbTime" class="mono">9:41</span>
+          <span class="sb-icons">
+            <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.5l2.4-3a3.6 3.6 0 0 0-4.8 0zM3.3 6.4a7 7 0 0 1 9.4 0l1.6-2a9.6 9.6 0 0 0-12.6 0zM.2 2.6l1.6 2a10.6 10.6 0 0 1 12.4 0l1.6-2a13.2 13.2 0 0 0-15.6 0z"/></svg>
+            <svg viewBox="0 0 27 12" width="27" height="12"><rect x=".5" y=".5" width="23" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24.5" y="4" width="2" height="4" rx="1" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="tb-row">
+          <button class="tb-back" id="tbBack" aria-label="กลับหน้าหลัก" data-en-aria="Back to home"><span data-ic="back"></span></button>
+          <button type="button" class="avatar" id="avatar" aria-label="เปิดโปรไฟล์" data-en-aria="Open profile">ม</button>
+          <div class="tb-text">
+            <div class="hello" id="hello">สวัสดี</div>
+            <div class="sub" id="subline"></div>
+          </div>
+          <div class="tb-actions">
+            <button type="button" class="lang-btn" id="langBtn">EN</button>
+            <button class="icon-btn" id="demoToggle" aria-label="เปิดเมนูเดโม" data-en-aria="Open demo menu" data-en="Demo">เดโม</button>
+            <button class="round-btn" id="bellBtn" aria-label="การแจ้งเตือน"><span data-ic="bell"></span><i class="dot" id="bellDot" hidden></i></button>
+          </div>
+        </div>
+      </header>
+
+      <section class="view" id="view-home"></section>
+      <section class="view" id="view-transfer" hidden></section>
+      <section class="view" id="view-history" hidden></section>
+      <section class="view" id="view-ask" hidden></section>
+      <section class="view" id="view-settings" hidden></section>
+      <section class="view" id="view-profile" hidden></section>
+
+      <nav class="tabbar" id="tabbar">
+        <button data-view="home" class="active"><span data-ic="home"></span><span data-en="Home">หน้าหลัก</span></button>
+        <button data-view="history"><span data-ic="list"></span><span data-en="History">รายการ</span></button>
+        <button data-view="transfer" class="center"><span class="fab"><span data-ic="transfer"></span></span><span data-en="Transfer">โอนเงิน</span></button>
+        <button data-view="ask"><span data-ic="chat"></span><span data-en="Ask Brain">ถาม Brain</span></button>
+        <button data-view="settings"><span data-ic="shield"></span><span data-en="Security">ความปลอดภัย</span></button>
+      </nav>
+
+      <div class="modal-backdrop" id="modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" tabindex="-1" id="modalBody"></div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
